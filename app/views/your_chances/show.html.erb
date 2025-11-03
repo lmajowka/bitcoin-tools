@@ -1,0 +1,116 @@
+<% content_for :title, "Your Chances" %>
+
+<section class="calculator" data-controller="animations">
+  <div class="calculator__container">
+    <header class="calculator__intro" data-animate>
+      <p class="calculator__eyebrow">Tools</p>
+      <h1>Your Chances</h1>
+      <p class="calculator__description">
+        Estimate how long it would take to exhaust a Bitcoin puzzle range at your current search speed.
+        Select a puzzle wallet (1-160), enter your scanning rate, and see the projected duration in seconds,
+        days, months, years, and centuries.
+      </p>
+    </header>
+
+    <div class="calculator__grid">
+      <div class="calculator__card calculator__card--input" data-animations-target="card" data-animate="delayed">
+        <h2 class="calculator__card-title">Configuration</h2>
+        <p class="calculator__card-subtitle">
+          🔍 Provide your target puzzle and brute-force speed to evaluate the search horizon.
+        </p>
+
+        <%= form_with url: your_chances_path, method: :get, scope: nil, class: "calculator__form", local: true do |form| %>
+          <div class="calculator__field">
+            <%= form.label :puzzle_number, "Puzzle Wallet (1-160)" %>
+            <%= form.number_field :puzzle_number,
+                value: @puzzle_number,
+                min: 1,
+                max: 160,
+                class: "calculator__input",
+                required: true %>
+            <small class="calculator__hint">Each wallet doubles the key space (wallet 1 starts at 2<sup>0</sup>, wallet 160 spans 2<sup>159</sup> keys).</small>
+          </div>
+
+          <div class="calculator__field">
+            <%= form.label :search_rate_value, "Search rate" %>
+            <div class="calculator__dual-field">
+              <%= form.number_field :search_rate_value,
+                  value: @search_rate_value,
+                  step: :any,
+                  min: 0,
+                  class: "calculator__input",
+                  required: true %>
+              <%= form.select :search_rate_unit,
+                  rate_unit_options,
+                  { selected: @search_rate_unit },
+                  class: "calculator__select" %>
+            </div>
+            <small class="calculator__hint">Examples: 5 GKeys/sec for a mid-range GPU; 100 MKeys/sec for optimized CPU brute-force.</small>
+          </div>
+
+          <div class="calculator__actions">
+            <%= form.submit "Calculate Duration", class: "calculator__submit", data: { action: "click->animations#ripple click->animations#submitForm" } %>
+            <small class="calculator__hint">✨ We keep calculations local — nothing is sent to the server.</small>
+          </div>
+        <% end %>
+      </div>
+
+      <% if @result.present? %>
+        <div class="calculator__card calculator__card--results" data-animations-target="card" data-animate="late">
+          <div class="calculator__results-header">
+            <h2 class="calculator__card-title">Estimated Duration</h2>
+            <p class="calculator__badge">Puzzle #<%= @result.puzzle_number %></p>
+          </div>
+
+          <% if @result.errors.present? %>
+            <div class="calculator__results-errors">
+              <h3>⚠️ We hit a snag</h3>
+              <ul>
+                <% @result.errors.each do |error| %>
+                  <li><%= error %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% else %>
+            <dl class="calculator__details">
+              <div class="calculator__details-row">
+                <dt>Total Keys in Range</dt>
+                <dd data-animations-target="copyable" data-tooltip="Click to copy"><code><%= format_large_number(@result.total_keys) %></code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Search Rate</dt>
+                <dd><code><%= format_large_number(@result.rate_per_second, precision: 3) %> keys/sec</code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Total Seconds</dt>
+                <dd data-animations-target="copyable" data-tooltip="Click to copy"><code><%= format_large_number(@result.seconds, precision: 4) %></code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Days</dt>
+                <dd><code><%= format_large_number(@result.days, precision: 4) %></code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Months</dt>
+                <dd><code><%= format_large_number(@result.months, precision: 4) %></code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Years</dt>
+                <dd><code><%= format_large_number(@result.years, precision: 6) %></code></dd>
+              </div>
+              <div class="calculator__details-row">
+                <dt>Centuries</dt>
+                <dd><code><%= format_large_number(@result.centuries, precision: 6) %></code></dd>
+              </div>
+            </dl>
+
+            <% unless @submitted %>
+              <p class="calculator__note">
+                Showing default projection. Adjust the inputs above and recalculate to personalize this estimate.
+              </p>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

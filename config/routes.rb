@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   resources :puzzles, only: %i[index]
   resources :range_generators, only: %i[index create]
   resources :calculators, only: %i[index create]
+  resource :your_chances, only: %i[show], controller: "your_chances", path: "your-chances"
 
   root "calculators#index"
 end
